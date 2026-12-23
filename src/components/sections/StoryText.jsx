@@ -6,7 +6,7 @@ import Reveal from '@/components/ui/Reveal.jsx'
  * heading Plus Jakarta Sans 500 40/50, paragraphs 400 20/24 #61605E in a 741px column.
  * With `media` the section splits from lg: the illustration (on the same grey card as FeatureCards) on the left, the copy in the right
  * column. The columns match TextImageSplit, so the copy lines up with the founders photo below it; the illustration is 24px
- * narrower than its column, which keeps 64px between the two. Below lg the copy comes first and the illustration follows.
+ * narrower than its column, which keeps 64px between the two, and its card is as tall as the copy (top of the heading's capitals to the last line). Below lg the copy comes first and the illustration follows.
  */
 export default function StoryText({ title, paragraphs = [], media = null }) {
   const copy = (
@@ -34,9 +34,9 @@ export default function StoryText({ title, paragraphs = [], media = null }) {
 
   return (
     <Section>
-      <Container className="flex flex-col gap-[32px] lg:grid lg:grid-cols-[minmax(0,647fr)_minmax(0,664fr)] lg:items-center lg:gap-[40px]">
+      <Container className="flex flex-col gap-[32px] lg:grid lg:grid-cols-[minmax(0,647fr)_minmax(0,664fr)] lg:gap-[40px]">
         <div className="lg:order-2">{copy}</div>
-        <Reveal delay={0.2} className="aspect-[520/360] w-full overflow-hidden rounded-[6px] bg-mist lg:order-1 lg:w-[calc(100%-24px)]">
+        <Reveal delay={0.2} className="aspect-[520/360] w-full overflow-hidden rounded-[6px] bg-mist lg:order-1 lg:mt-[11px] lg:mb-[2px] lg:aspect-auto lg:w-[calc(100%-24px)]">
           {media}
         </Reveal>
       </Container>
