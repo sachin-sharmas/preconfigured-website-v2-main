@@ -6,13 +6,13 @@ import Reveal from '@/components/ui/Reveal.jsx'
 // `flat`: the image is Figma's full composite (wash, white fade and bottom gradient baked in), so nothing is drawn over it. On screens wider
 // than 1444px it keeps its Figma size on the right, and `edge` (its left-most column) continues it to the left.
 // `mobileImage` (optional): a ready-made phone banner (390×750, white top, gradient-tinted photo below). Below md it
-// fills the banner, which is one screen tall (100svh): anchored to the top (white behind the copy), cropped from the bottom.
+// fills the banner, which has the picture's own proportions (750/390 = 192.31vw tall), so nothing is enlarged or cropped at the sides.
 // The phone text (Figma 3603:1026) is 36/40, 109px from the top and 26px from the left; below 379px it shrinks a little so its line breaks hold.
 export default function GlowHero({ title, accent, description, image, edge, alt = '', flat = false, mobileImage }) {
   return (
-    <section className={`relative w-full overflow-hidden bg-white ${mobileImage ? 'max-md:h-[100svh] max-md:min-h-[600px]' : ''}`}>
+    <section className={`relative w-full overflow-hidden bg-white ${mobileImage ? 'max-md:h-[192.31vw] max-md:max-h-[924px] max-md:landscape:max-h-[600px]' : ''}`}>
       {mobileImage && (
-        // phones: the whole banner, anchored to the top so its white part sits behind the copy; shorter screens lose the bottom of the photo
+        // phones: the whole banner at its Figma proportions; past the height caps (wide or sideways phones) it loses the bottom of the photo
         <div className="absolute inset-0 z-0 md:hidden">
           <Image src={mobileImage} alt={alt} fill sizes="100vw" className="object-cover object-top" />
         </div>

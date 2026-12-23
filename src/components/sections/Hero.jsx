@@ -4,9 +4,6 @@ import Reveal from '@/components/ui/Reveal.jsx'
 import HeroVideo from '@/components/illustrations/HeroVideo.jsx'
 import heroPoster from '@/assets/figma-home/hero-banner-20261223-v3-poster.jpg' // first frame of the banner video
 
-// which part of the banner video (and its still) shows at each size
-const MEDIA_POSITION = 'object-right-top md:object-[42%_top] lg:object-[35%_top] xl:object-right-top'
-
 export default function Hero({
   size = 'full',
   title = 'AI Transformation for',
@@ -53,18 +50,22 @@ export default function Hero({
 
   return (
     <section className="relative h-[100svh] min-h-[600px] w-full overflow-hidden bg-white md:min-h-[720px]">
-      {/* Nothing is drawn over the video at any size: the only gradient is the clip's own, so its position keeps the copy readable.
-          Phones: the copy sits on white and the video fills the rest of the screen below the button. Tablets / small laptops: the
-          clip is moved so its own white left side sits behind the copy. From xl it is anchored to the top right. */}
-      <div className="absolute inset-x-0 top-[424px] bottom-0 z-0 md:top-0" aria-hidden={image ? undefined : 'true'}>
+      {/* phones (Figma "Home" 390×844): one screen tall; the headline sits on white at the top and the video fills the
+          rest (from 24% down), right-anchored, under a white fade (no added colour: the clip's own gradient shows).
+          From md the media fills the whole banner, anchored to the top right (wide screens lose the bottom, never the top), behind the copy. */}
+      <div className="absolute inset-x-0 top-[24%] bottom-0 z-0 md:top-0" aria-hidden={image ? undefined : 'true'}>
         {media ?? (
           <>
-            <Image src={image ?? heroPoster} alt={alt} fill preload sizes="100vw" className={`object-cover ${MEDIA_POSITION}`} />
+            <Image src={image ?? heroPoster} alt={alt} fill preload sizes="100vw" className="object-cover object-right-top" />
             {/* the banner video plays over the photo (the photo shows until it starts, or if it can't) */}
-            {!image && <HeroVideo className={MEDIA_POSITION} />}
+            {!image && <HeroVideo className="object-right-top" />}
           </>
         )}
+        {/* phones: only a white fade into the top of the video; below it the clip shows its own colours */}
+        <div className="absolute inset-x-0 -top-[2px] h-[30%] bg-[linear-gradient(180deg,#fff_4px,rgba(255,255,255,0)_100%)] md:hidden" />
       </div>
+      {/* tablets / small laptops: the copy still reaches the photo, so fade it out behind the text only */}
+      <div className="absolute inset-0 z-[1] hidden bg-[linear-gradient(90deg,rgba(255,255,255,0.85)_0%,rgba(255,255,255,0.75)_55%,rgba(255,255,255,0)_90%)] md:block xl:hidden" />
 
       <div className="relative z-[2] mx-auto flex h-full w-full max-w-[1440px] flex-col items-start justify-start px-[20px] pt-[104px] md:justify-center md:px-[64px] md:pt-[96px]">
         <Reveal as="h1" delay={0.1} className="font-display text-[min(36px,9.5vw)] leading-[1.1111] font-bold md:text-[54px] md:leading-[56px] lg:text-[70px] lg:leading-[69px]">

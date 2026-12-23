@@ -7,7 +7,7 @@ import Reveal from '@/components/ui/Reveal.jsx'
 // pages that reuse the pattern with their own geometry (e.g. Customers, AI Transformation); leaving them out
 // keeps the Platform look. `layers.tint` (optional) is a blend layer laid over the photo only.
 // `mobileImage` (optional): a ready-made phone banner (390×750, white top, gradient-tinted photo below). Below md it
-// fills the banner, which is one screen tall (100svh): anchored to the top (white behind the copy), cropped from the bottom.
+// fills the banner, which has the picture's own proportions (750/390 = 192.31vw tall), so nothing is enlarged or cropped at the sides.
 // The phone text (Figma 3603:1026) is 36/40, 109px from the top, 26px from the left (`mobileGutter`; 20px, under the logo, on AI Transformation).
 // Its line breaks are the \n in title / accent (plain spaces from md up); below 379px the type shrinks a little so they still hold.
 // `mobileAccentClassName`: the width the accent gradient runs across. `mobileTitle` / `mobileAccent`: phone copy that differs from the desktop copy.
@@ -38,9 +38,9 @@ const PLATFORM_TITLE = 'text-[40px] leading-[44px] md:text-[56px] md:leading-[62
 export default function PlatformHero({ title, accent, image, edge, alt = '', layers, contentClassName = PLATFORM_CONTENT, titleClassName = PLATFORM_TITLE, titleWidth = 'max-w-[713px]', heightClassName = 'h-[480px] md:h-[780px]', mobileImage, mobileTitle, mobileAccent, mobileGutter = 'max-md:pl-[26px]', mobileAccentClassName = 'max-md:max-w-[329px]' }) {
   const l = { ...PLATFORM_LAYERS, ...layers }
   return (
-    <section className={`relative w-full overflow-hidden bg-white ${heightClassName} ${mobileImage ? 'max-md:h-[100svh] max-md:min-h-[600px]' : ''}`}>
+    <section className={`relative w-full overflow-hidden bg-white ${heightClassName} ${mobileImage ? 'max-md:h-[192.31vw] max-md:max-h-[924px] max-md:landscape:max-h-[600px]' : ''}`}>
       {mobileImage && (
-        // phones: the whole banner, anchored to the top so its white part sits behind the copy; shorter screens lose the bottom of the photo
+        // phones: the whole banner at its Figma proportions; past the height caps (wide or sideways phones) it loses the bottom of the photo
         <div className="absolute inset-0 z-0 md:hidden" aria-hidden={alt ? undefined : 'true'}>
           <Image src={mobileImage} alt={alt} fill sizes="100vw" className="object-cover object-top" />
         </div>
