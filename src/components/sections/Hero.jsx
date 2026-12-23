@@ -92,7 +92,7 @@ export default function Hero({
         </Reveal>
 
         <Reveal delay={0.3} className="flex w-full max-w-[545px] flex-col items-start">
-          {description && <p className="pt-[20px] font-sans text-[17px] leading-[24px] font-semibold text-[#60496a] md:pt-[28px] md:font-normal md:text-[24px] md:leading-[30px]">{description}</p>}
+          {description && <p className="pt-[20px] font-sans text-[17px] leading-[24px] font-semibold text-plum md:pt-[28px] md:font-normal md:text-[24px] md:leading-[30px]">{description}</p>}
           {cta && <Button variant="hero" className="mt-[20px] md:mt-[28px]" />}
         </Reveal>
       </div>

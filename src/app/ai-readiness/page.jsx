@@ -22,7 +22,7 @@ const LEGACY_SCALE = { debt: 1 }
 export default function AiReadinessPage() {
   return (
     <>
-      <GlowHero flat title={HERO.title} accent={HERO.accent} description={HERO.description} image={HERO.image} edge={HERO.edge} mobileImage={HERO.mobileImage} alt={HERO.alt} />
+      <GlowHero flat title={HERO.title} accent={HERO.accent} mobileTitle={HERO.mobileTitle} mobileAccent={HERO.mobileAccent} description={HERO.description} image={HERO.image} edge={HERO.edge} mobileImage={HERO.mobileImage} alt={HERO.alt} />
       <main>
         <MediaFeatureList
           variant="plain"
