@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+/* v2 theme (Figma 2347:1433 "Homepage"). Fonts: Plus Jakarta Sans for headings and most copy
+   (font-display), now used everywhere — font-sans, font-display and font-inter all resolve to it.
+   Colours: plum #2C0E37, purple #690375, rose #A03584, magenta #CB429F, orange #E84C20, mist #F9F7FA. */
+@theme {
+  /* the whole site is Plus Jakarta Sans; font-display / font-inter stay as aliases so existing classes keep working */
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  --font-inter: var(--font-sans);
+
+  --color-plum: #2c0e37;
+  --color-purple: #690375;
+  --color-rose: #a03584;
+  --color-magenta: #cb429f;
+  --color-orange: #e84c20;
+  --color-mist: #f9f7fa;
+}
+
+/* "New dark gradient" (Figma: #2C0E37 28% → #14061A 85% → #000 91% along its diagonal): the dark bands of the
+   30 Nov designs (About founders, event heroes and dinner band, CTA banners, Get in Touch) */
+@utility bg-night-gradient {
+  background-color: #2c0e37;
+  background-image: linear-gradient(150deg, #2c0e37 35.5%, #14061a 97.6%, #000 104%);
+}
+/* the bright brand gradient: accent rules, icon strokes */
+@utility bg-brand-gradient {
+  background-image: linear-gradient(91deg, #690375 5%, #cb429f 60%, #e84c20 100%);
+}
+/* gradient text (hero second line) */
+@utility text-brand-gradient {
+  background-image: linear-gradient(91deg, #690375 5%, #cb429f 60%, #e84c20 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* the SVG illustrations set font-family as an attribute; this keeps their text on the site font */
+svg text {
+  font-family: var(--font-inter);
+}
+
+html,
+body {
+  overflow-x: clip; /* nothing may create a sideways scroll */
+}
+
+body {
+  @apply bg-white text-[#141413] antialiased;
+}
+
+/* Appearance animations (see components/ui/Reveal.jsx) */
+.reveal {
+  opacity: 0;
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0s);
+  will-change: opacity, transform;
+}
+.reveal-up {
+  transform: translateY(28px);
+}
+.reveal-fade {
+  transform: none;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* SplitPanels ("A dedicated deployment team…") pinning.
+   Phones / short viewports: the heading alone pins at the top of the screen (white) while the first
+   card scrolls up underneath it; when the second card arrives the heading scrolls on with the page,
+   like the desktop stage does — a whole card does not fit under the heading there.
+   Desktop viewports ≥ 720px tall: the stage (heading + first card) pins 32px from the top and every
+   later card pins 24px lower than the one before, so it slides over it. Once the last card has landed
+   the page scrolls on (no hold). --stack-head-h is measured by SplitPanels; --stack-i is the card index. */
+.stack-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  /* bleed across the gutters and start at the very top, so nothing scrolling underneath peeks out */
+  margin: 0 -20px;
+  padding: 16px 20px;
+  background: #fff;
+}
+@media (min-width: 768px) {
+  .stack-head {
+    margin: 0 -64px;
+    padding-inline: 64px;
+  }
+}
+@media (min-width: 1024px) and (min-height: 720px) {
+  .stack-head {
+    position: static;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+  .stack-stage {
+    position: sticky;
+    top: var(--stack-offset, 32px);
+    display: flex;
+    flex-direction: column;
+  }
+  .stack-gap {
+    margin-top: 40px;
+  }
+  .stack-card {
+    position: sticky;
+    top: calc(var(--stack-offset, 32px) + var(--stack-head-h, 0px) + 40px + var(--stack-i, 0) * 24px);
+  }
+}
+
+/* TabbedPanels: the panel copy fades in and the stat bars grow from zero each time the tab changes
+   (the lists are re-mounted with a key, so the animations replay). */
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes bar-grow {
+  from {
+    width: 0;
+  }
+}
+@keyframes knob-slide {
+  from {
+    left: 0;
+  }
+}
+.panel-in {
+  animation: panel-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.bar-grow {
+  animation: bar-grow 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.knob-slide {
+  animation: knob-slide 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel-in,
+  .bar-grow,
+  .knob-slide {
+    animation: none;
+  }
+}
