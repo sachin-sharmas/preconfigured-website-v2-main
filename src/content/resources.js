@@ -1,4 +1,5 @@
 import heroImage from '@/assets/figma-resources/hero-resources-v5.png'
+import heroEdge from '@/assets/figma-resources/hero-resources-v5-edge.png'
 import heroMobileImage from '@/assets/mobile-banners/resources-mobile-v3.png'
 import connectAudience from '@/assets/figma-events/event-connect-audience.jpg'
 import europeLogo from '@/assets/figma-resources/event-field-service-next.png'
@@ -13,6 +14,7 @@ export const HERO = {
   title: 'Ideas and events for',
   accent: 'front office leaders',
   image: heroImage,
+  edge: heroEdge, // the picture's left edge, continued to the left on screens wider than the picture
   mobileImage: heroMobileImage, // phones only (below md): the ready-made phone banner
   alt: 'An operator working at a desk of monitoring screens in an industrial control room',
 }

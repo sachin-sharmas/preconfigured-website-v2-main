@@ -1,4 +1,5 @@
 import heroImage from '@/assets/figma-ai-transformation/hero-ai-transformation-v5.png'
+import heroEdge from '@/assets/figma-ai-transformation/hero-ai-transformation-v5-edge.png'
 import heroMobileImage from '@/assets/mobile-banners/ai-transformation-mobile-v3.png'
 import strategistImage from '@/assets/figma-ai-transformation/team-strategists-v2.png'
 import engineerImage from '@/assets/figma-ai-transformation/team-engineers-v2.png'
@@ -12,6 +13,7 @@ export const HERO = {
   mobileTitle: 'AI is not another\nsystem to roll out.\nIt’s a chance to',
   mobileAccent: 'rethink how\nwork gets done.',
   image: heroImage,
+  edge: heroEdge, // the picture's left edge, continued to the left on screens wider than the picture
   mobileImage: heroMobileImage, // phones only (below md): the ready-made phone banner
   alt: 'Robotic arms assembling circuit boards on an automated production line',
 }

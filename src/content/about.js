@@ -1,4 +1,5 @@
 import heroImage from '@/assets/figma-about/hero-about-v5.png'
+import heroEdge from '@/assets/figma-about/hero-about-v5-edge.png'
 import heroMobileImage from '@/assets/mobile-banners/about-mobile-v3.png'
 import foundersImage from '@/assets/figma-about/founders.jpg'
 import southParkCommons from '@/assets/figma-about/logo-south-park-commons.png'
@@ -11,6 +12,7 @@ export const HERO = {
   title: 'Our story starts',
   accent: 'on the factory floor',
   image: heroImage,
+  edge: heroEdge, // the picture's left edge, continued to the left on screens wider than the picture
   mobileImage: heroMobileImage, // phones only (below md): the ready-made phone banner
   alt: 'An enclosed automated machine on a factory floor',
 }

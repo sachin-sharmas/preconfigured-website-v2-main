@@ -3,11 +3,12 @@ import Reveal from '@/components/ui/Reveal.jsx'
 
 // Light inner hero (AI Readiness, Figma 2909:1958): photo under a warm top-to-bottom wash and a white
 // sweep from the left, plum title with a gradient second line. Pair with LIGHT_HERO_ROUTES in Header.
-// `flat`: the image is already Figma's full composite, so the CSS wash / fade are skipped (phones get a white fade from the bottom behind the title)
+// `flat`: the image is Figma's full composite (wash, white fade and bottom gradient baked in), so nothing is drawn over it. On screens wider
+// than 1444px it keeps its Figma size on the right, and `edge` (its left-most column) continues it to the left.
 // `mobileImage` (optional): a ready-made phone banner (390×750, white top, gradient-tinted photo below). Below md it
 // fills the banner, which is one screen tall (100svh): anchored to the top (white behind the copy), cropped from the bottom.
 // The phone text (Figma 3603:1026) is 36/40, 109px from the top and 26px from the left; below 379px it shrinks a little so its line breaks hold.
-export default function GlowHero({ title, accent, description, image, alt = '', flat = false, mobileImage }) {
+export default function GlowHero({ title, accent, description, image, edge, alt = '', flat = false, mobileImage }) {
   return (
     <section className={`relative w-full overflow-hidden bg-white ${mobileImage ? 'max-md:h-[100svh] max-md:min-h-[600px]' : ''}`}>
       {mobileImage && (
@@ -17,8 +18,13 @@ export default function GlowHero({ title, accent, description, image, alt = '', 
         </div>
       )}
       <div className={`absolute inset-0 z-0 ${mobileImage ? 'max-md:hidden' : ''}`}>
-        {image && <Image src={image} alt={alt} fill preload sizes="100vw" className="object-cover object-[70%_center] md:object-left xl:object-top" />}
-        {flat ? <div aria-hidden="true" className="absolute inset-0 max-md:bg-[linear-gradient(to_top,rgba(255,255,255,0.95)_0%,rgba(255,255,255,0.85)_40%,rgba(255,255,255,0.2)_75%,rgba(255,255,255,0)_100%)]" /> : (<>
+        {edge && <div aria-hidden="true" className="absolute inset-0 bg-[length:100%_100%]" style={{ backgroundImage: `url(${edge.src})` }} />}
+        {image && (
+          <div className={`absolute inset-y-0 right-0 w-full ${flat ? 'max-w-[1444px]' : ''}`}>
+            <Image src={image} alt={alt} fill preload sizes={flat ? '1444px' : '100vw'} className="object-cover object-[70%_center] md:object-left xl:object-bottom" />
+          </div>
+        )}
+        {!flat && (<>
         <div
           aria-hidden="true"
           className="absolute inset-x-0 -top-[84px] h-[calc(100%+117px)] opacity-90"
@@ -32,7 +38,7 @@ export default function GlowHero({ title, accent, description, image, alt = '', 
         </>)}
       </div>
 
-      <div className={`relative z-[1] mx-auto flex min-h-[560px] w-full max-w-[1440px] flex-col justify-end px-[20px] pt-[120px] pb-[48px] md:h-[740px] md:px-[64px] md:pb-[126px] ${mobileImage ? 'max-md:min-h-0 max-md:justify-start max-md:pt-[109px] max-md:pr-[12px] max-md:pl-[26px]' : ''}`}>
+      <div className={`relative z-[1] mx-auto flex min-h-[560px] w-full max-w-[1440px] flex-col justify-end px-[20px] pt-[120px] pb-[48px] md:h-[780px] md:px-[64px] md:pb-[126px] ${mobileImage ? 'max-md:min-h-0 max-md:justify-start max-md:pt-[109px] max-md:pr-[12px] max-md:pl-[26px]' : ''}`}>
         <Reveal as="h1" delay={0.1} className={`font-display text-[min(36px,9.5vw)] leading-[1.1111] font-bold tracking-[-0.03em] md:tracking-normal md:text-[52px] md:leading-[58px] lg:text-[64px] lg:leading-[70px]`}>
           {/* \n in the title breaks the line on every screen, in the accent on phones only */}
           <span className="block whitespace-pre-line text-plum">{title}</span>

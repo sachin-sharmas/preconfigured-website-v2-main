@@ -1,4 +1,5 @@
 import heroImage from '@/assets/figma-ai-readiness/hero-ai-readiness-v5.png'
+import heroEdge from '@/assets/figma-ai-readiness/hero-ai-readiness-v5-edge.png'
 import heroMobileImage from '@/assets/mobile-banners/ai-readiness-mobile-v3.png'
 
 // Figma frame 2909:1958 "AI Readiness". Keep text here, not in JSX.
@@ -7,6 +8,7 @@ export const HERO = {
   accent: 'your front\noffice runs on', // \n = the phone line break (a plain space from md up)
   description: 'AI can only work as well as the systems underneath it. We clean up, rebuild and connect your core platforms, so they’re ready for what comes next.',
   image: heroImage,
+  edge: heroEdge, // the picture's left edge, continued to the left on screens wider than the picture
   mobileImage: heroMobileImage, // phones only (below md): the ready-made phone banner
   alt: 'Two engineers in hard hats and high-visibility jackets, one pointing across the site',
 }

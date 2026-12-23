@@ -1,4 +1,5 @@
 import heroImage from '@/assets/figma-platform/hero-platform-v5.png'
+import heroEdge from '@/assets/figma-platform/hero-platform-v5-edge.png'
 import heroMobileImage from '@/assets/mobile-banners/platform-mobile-v3.png'
 import enterpriseImage from '@/assets/figma-platform/enterprise-engineers-tablet-v2.png'
 
@@ -7,6 +8,7 @@ export const HERO = {
   title: 'Built for the\nenterprise.', // \n = the phone line break (a plain space from md up)
   accent: 'Proven in the field.',
   image: heroImage,
+  edge: heroEdge, // the picture's left edge, continued to the left on screens wider than the picture
   mobileImage: heroMobileImage, // phones only (below md): the ready-made phone banner
   alt: 'Control desk with monitoring screens overlooking an industrial site at dusk',
 }

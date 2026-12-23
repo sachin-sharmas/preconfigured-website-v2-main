@@ -1,4 +1,4 @@
-import PlatformHero from '@/components/sections/PlatformHero.jsx'
+import PlatformHero, { COMPOSITE_LAYERS } from '@/components/sections/PlatformHero.jsx'
 import ResourceGrid from '@/components/sections/ResourceGrid.jsx'
 import CtaBanner from '@/components/sections/CtaBanner.jsx'
 import { HERO, LATEST } from '@/content/resources.js'
@@ -6,16 +6,6 @@ import { HERO, LATEST } from '@/content/resources.js'
 export const metadata = {
   title: 'Resources',
   description: 'Ideas and events for front office leaders.',
-}
-
-// The hero image is Figma's full composite (photo + wash + white fade baked in), so no CSS overlays (the Platform pattern).
-const HERO_LAYERS = {
-  photoBox: 'inset-0',
-  photo: 'object-cover object-left xl:object-top',
-  photoSizes: '100vw',
-  shade: 'hidden',
-  wash: 'hidden',
-  fade: 'hidden',
 }
 
 /**
@@ -26,7 +16,7 @@ const HERO_LAYERS = {
 export default function ResourcesPage() {
   return (
     <>
-      <PlatformHero title={HERO.title} accent={HERO.accent} image={HERO.image} mobileImage={HERO.mobileImage} alt={HERO.alt} layers={HERO_LAYERS} titleWidth="max-w-[894px]" />
+      <PlatformHero title={HERO.title} accent={HERO.accent} image={HERO.image} mobileImage={HERO.mobileImage} alt={HERO.alt} layers={COMPOSITE_LAYERS} edge={HERO.edge} titleWidth="max-w-[894px]" />
       <main>
         <ResourceGrid title={LATEST.title} filters={LATEST.filters} items={LATEST.items} />
         <CtaBanner background="bg-night-gradient" />
