@@ -1,5 +1,5 @@
-import heroImage from '@/assets/figma-ai-readiness/hero-ai-readiness-v5.png'
-import heroEdge from '@/assets/figma-ai-readiness/hero-ai-readiness-v5-edge.png'
+import heroImage from '@/assets/figma-ai-readiness/hero-ai-readiness-v6.jpg'
+import heroEdge from '@/assets/figma-ai-readiness/hero-ai-readiness-v6-edge.png'
 import heroMobileImage from '@/assets/mobile-banners/ai-readiness-mobile-v3.png'
 
 // Figma frame 2909:1958 "AI Readiness". Keep text here, not in JSX.

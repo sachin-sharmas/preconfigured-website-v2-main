@@ -10,7 +10,7 @@ import { Section, Container } from '@/components/ui/Section.jsx'
 // all five photos re-exported from Figma 2909:4732 (2x, each frame already cropped to its card), so no offsets
 const INDUSTRIES = [
   { label: 'Industrial & Manufacturing', image: manufacturing, alt: 'CNC machine milling a large steel ring', wide: true, pos: 'object-center' },
-  { label: 'Automotive', image: automotive, alt: 'Robots assembling a car body on a production line', tall: true, pos: 'object-center' },
+  { label: 'Automotive', image: automotive, alt: 'Robots assembling a car body on a production line', pos: 'object-center' },
   { label: 'Energy & Utilities', image: energy, alt: 'Refinery towers, storage tanks and pipelines at sunset', pos: 'object-center' },
   { label: 'Consumer Goods', image: consumerGoods, alt: 'Bottles of amber drink moving along a bottling line', pos: 'object-center' },
   { label: 'Construction', image: construction, alt: 'Workers among steel rebar on a construction site seen from above', pos: 'object-center' },
@@ -26,7 +26,7 @@ export default function Industries() {
         <div className="grid grid-cols-1 gap-x-[28px] gap-y-[8px] sm:grid-cols-2 md:gap-y-[28px] lg:grid-cols-3">
           {INDUSTRIES.map((item) => (
             <article key={item.label} className={`group flex w-full cursor-default flex-col select-none ${item.wide ? 'sm:col-span-2' : ''}`}>
-              <div className={`relative h-[220px] w-full overflow-hidden bg-white ${item.wide ? 'md:h-[287px]' : item.tall ? 'md:h-[278px] lg:h-[287px]' : 'md:h-[278px]'}`}>
+              <div className={`relative h-[180px] w-full overflow-hidden bg-white md:h-[230px]`}>
                 <Image
                   src={item.image}
                   alt={item.alt}

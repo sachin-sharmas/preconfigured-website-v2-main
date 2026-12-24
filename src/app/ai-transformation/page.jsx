@@ -1,7 +1,7 @@
 import PlatformHero, { COMPOSITE_LAYERS } from '@/components/sections/PlatformHero.jsx'
 import FeatureCards from '@/components/sections/FeatureCards.jsx'
 import StepsTimeline from '@/components/sections/StepsTimeline.jsx'
-import TeamTabs from '@/components/sections/TeamTabs.jsx'
+import TeamCards from '@/components/sections/TeamCards.jsx'
 import CtaBanner from '@/components/sections/CtaBanner.jsx'
 import SilosChart from '@/components/illustrations/SilosChart.jsx'
 import RethinkWorkMap from '@/components/illustrations/RethinkWorkMap.jsx'
@@ -48,7 +48,7 @@ export default function AiTransformationPage() {
           items={PLAYBOOK.items.map((item) => ({ ...item, media: MEDIA[item.id], artScale: ART_SCALE[item.id] }))}
         />
         <StepsTimeline title={STEPS.title} steps={STEPS.steps} variant="plum" />
-        <TeamTabs title={TEAM.title} intro={TEAM.intro} pills={TEAM.pills} tabs={TEAM.tabs} />
+        <TeamCards title={TEAM.title} intro={TEAM.intro} pills={TEAM.pills} cards={TEAM.cards} />
         <CtaBanner background={CTA_BG} />
       </main>
     </>
