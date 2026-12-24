@@ -14,7 +14,7 @@ const TINT = {
 
 /**
  * TeamCards — heading, intro and tags, then two cards side by side (AI Transformation "A dedicated deployment team").
- * From lg one card is open (60% wide: photo, white title and bullets) and the other closed (40%: grey, title only). Hovering,
+ * From lg one card is open (60% wide: photo, white title and bullets) and the other closed (40%: its photo faded and grey, as if disabled, with only the title). Hovering,
  * focusing or tapping a card opens it and closes the other; when the mouse leaves the cards the first one opens again.
  * Below lg there is no hover, so the cards are stacked and both open.
  * cards: [{ id, title, items, image, alt, tint: "left" | "right", position: object-position class }]
@@ -61,7 +61,7 @@ export default function TeamCards({ title, intro, pills = [], cards = [] }) {
                   onClick={() => setActive(i)}
                   className={`relative flex h-[480px] min-w-0 flex-col justify-end overflow-hidden rounded-[8px] bg-mist p-[24px] outline-offset-2 transition-[flex-grow] duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-purple motion-reduce:transition-none md:h-[520px] md:p-[32px] lg:h-full lg:basis-0 ${on ? 'lg:grow-[6]' : 'lg:grow-[4]'}`}
                 >
-                  <div className={`absolute inset-0 transition-opacity duration-[450ms] motion-reduce:transition-none ${on ? '' : 'lg:opacity-0'}`}>
+                  <div className={`absolute inset-0 transition-[opacity,filter] duration-[450ms] motion-reduce:transition-none ${on ? '' : 'lg:opacity-30 lg:grayscale'}`}>
                     <Image src={card.image} alt={card.alt} fill sizes="(min-width: 1024px) 790px, 100vw" className={`object-cover ${card.position ?? ''}`} />
                     <div className={`absolute inset-0 ${TINT[card.tint] ?? ''}`} />
                     <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(20,6,26,0)_30%,rgba(20,6,26,0.88)_100%)]" />
