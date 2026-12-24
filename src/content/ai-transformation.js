@@ -1,8 +1,8 @@
 import heroImage from '@/assets/figma-ai-transformation/hero-ai-transformation-v5.png'
 import heroEdge from '@/assets/figma-ai-transformation/hero-ai-transformation-v5-edge.png'
 import heroMobileImage from '@/assets/mobile-banners/ai-transformation-mobile-v3.png'
-import strategistImage from '@/assets/figma-ai-transformation/team-strategists-v4.jpg'
-import engineerImage from '@/assets/figma-ai-transformation/team-engineers-v4.jpg'
+import strategistImage from '@/assets/figma-ai-transformation/team-strategists-v5.jpg'
+import engineerImage from '@/assets/figma-ai-transformation/team-engineers-v5.jpg'
 
 // AI Transformation page copy and assets (Figma frame 2909:1278). The playbook card illustrations are
 // passed in from the page (they are React components).
@@ -69,13 +69,12 @@ export const TEAM = {
   intro: 'Strategists and forward deployed engineers embed in your team. They solve one problem, prove the impact, then scale it.',
   // the outlined tags under the intro (static, not links)
   pills: ['Manufacturing expertise', 'AI expertise', 'CRM, ERP, CX system expertise'],
-  // hover cards: `tint` = the side the photo's pink wash comes from, `position` = the part of the photo that stays in view
+  // hover cards: `position` = the part of the photo that stays in view
   cards: [
     {
       id: 'strategists',
       title: 'Deployment strategists',
       image: strategistImage,
-      tint: 'left',
       position: 'object-bottom',
       alt: 'Two deployment strategists talking through a plan at a whiteboard',
       items: [
@@ -88,8 +87,7 @@ export const TEAM = {
       id: 'engineers',
       title: 'Forward deployed engineers',
       image: engineerImage,
-      tint: 'right',
-      position: 'object-center',
+      position: 'object-[45%_0%]',
       alt: 'Three engineers around a laptop beside equipment they are working on',
       items: [
         'AI engineers who build for messy, real-world environments.',

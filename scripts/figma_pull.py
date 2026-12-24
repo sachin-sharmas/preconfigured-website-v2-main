@@ -18,7 +18,19 @@ import urllib.request
 import urllib.parse
 
 API = "https://api.figma.com/v1"
-TOKEN = os.environ.get("FIGMA_TOKEN") or os.environ.get("FIGMA_ACCESS_TOKEN")
+def token_from_env_file():
+    """FIGMA_TOKEN from .env.local in the project root (git-ignored), or None."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".env.local")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("FIGMA_TOKEN="):
+                return line.split("=", 1)[1].strip() or None
+    return None
+
+
+TOKEN = os.environ.get("FIGMA_TOKEN") or os.environ.get("FIGMA_ACCESS_TOKEN") or token_from_env_file()
 if not TOKEN:
     sys.exit("Set FIGMA_TOKEN first (Figma > Settings > Security > Personal access tokens).")
 
