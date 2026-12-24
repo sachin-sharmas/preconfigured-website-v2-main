@@ -16,7 +16,7 @@ export const metadata = {
 export default function ResourcesPage() {
   return (
     <>
-      <PlatformHero title={HERO.title} accent={HERO.accent} image={HERO.image} mobileImage={HERO.mobileImage} alt={HERO.alt} layers={COMPOSITE_LAYERS} edge={HERO.edge} titleWidth="max-w-[894px]" />
+      <PlatformHero title={HERO.title} accent={HERO.accent} image={HERO.image} mobileImage={HERO.mobileImage} alt={HERO.alt} layers={COMPOSITE_LAYERS} edge={HERO.edge} titleWidth="max-w-[894px] lg:max-w-[978px]" />
       <main>
         <ResourceGrid title={LATEST.title} filters={LATEST.filters} items={LATEST.items} />
         <CtaBanner background="bg-night-gradient" />

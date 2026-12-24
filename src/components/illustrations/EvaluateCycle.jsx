@@ -2,11 +2,12 @@
 
 import { useId, useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
+import { REPEAT_DELAY, fadeAt, playInView, rowDelay } from './loopInRow.js'
 
-// "AI is never one and done" card (Figma 3191:1121, 427×244). Loop ≈6.6s: the rings expand, the dotted
-// orbit flows clockwise the whole time, a marker runs one lap and Secure, Valuable and Accurate pop in as it
+// "AI is never one and done" card (Figma 3191:1121, 427×244). The three circles and the dotted orbit are the default frame and never fade,
+// so the card is never blank. Loop ≈6.6s, playing only while on screen: the pentagon lands, the orbit flows clockwise the whole time, a marker runs one lap and Secure, Valuable and Accurate pop in as it
 // reaches them (the pentagon pulses on each), the pentagon turns a
-// fifth (so it lands where it started), fade out. Props: className, loop (default true), seek (pause at
+// fifth (so it lands where it started), back to the default frame. Props: className, loop (default true), period / delay (see loopInRow.js), seek (pause at
 // this second).
 const C = [214.786, 122.265]
 const R = 73.7
@@ -38,10 +39,9 @@ const travel = ([x, y]) => (((Math.atan2(y - C[1], x - C[0]) * 180) / Math.PI + 
 const LAP1 = [1.3, 2.8]
 const SETTLE = 4.4
 const FINAL = 5.3
-const FADE_OUT = 6.2
 const DASH = 2.805 / ((2 * Math.PI * R) / 68)
 
-export default function EvaluateCycle({ className = '', loop = true, seek }) {
+export default function EvaluateCycle({ className = '', loop = true, seek, period = 6.9, delay = 0 }) {
   const rootRef = useRef(null)
   const uid = useId().replace(/:/g, '')
 
@@ -52,10 +52,6 @@ export default function EvaluateCycle({ className = '', loop = true, seek }) {
     const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const ctx = gsap.context(() => {
-      const scene = q('[data-scene]')
-      const rings = q('[data-ring]')
-      const core = q('[data-core]')
-      const orbitWrap = q('[data-orbit-wrap]')
       const orbit = q('[data-orbit]')
       const pent = q('[data-pent]')
       const pulse = q('[data-pulse]')
@@ -64,28 +60,21 @@ export default function EvaluateCycle({ className = '', loop = true, seek }) {
       const pills = q('[data-pill]')
       const arrows = q('[data-arrow]')
 
-      gsap.set(scene, { opacity: 1 })
-      gsap.set(rings, { svgOrigin: ORIGIN, scale: 0.55, opacity: 0 })
-      gsap.set(core, { svgOrigin: '215 122', scale: 0 })
-      gsap.set(orbitWrap, { svgOrigin: ORIGIN, scale: 0.9, opacity: 0 })
       gsap.set(orbit, { attr: { 'stroke-dashoffset': DASH / 2 } })
-      gsap.set(pent, { svgOrigin: '215 122', scale: 0, rotation: -72 })
+      gsap.set(pent, { svgOrigin: '215 122', scale: 0, rotation: -72, opacity: 1 })
       gsap.set(pulse, { svgOrigin: '215 122', scale: 1, opacity: 0 })
       gsap.set(runner, { svgOrigin: ORIGIN, rotation: 0, opacity: 0 })
       points.forEach((p) => gsap.set(p, { svgOrigin: p.dataset.origin, scale: 0, opacity: 0 }))
       pills.forEach((p) => gsap.set(p, { svgOrigin: p.dataset.origin, scale: 0.6, opacity: 0 }))
       arrows.forEach((a) => gsap.set(a, { svgOrigin: a.dataset.origin, scale: 0, opacity: 0 }))
 
-      const tl = gsap.timeline({ paused: true, repeat: loop && seek == null ? -1 : 0, repeatDelay: 0.3, defaults: { lazy: false } })
+      const tl = gsap.timeline({ paused: true, repeat: loop && seek == null ? -1 : 0, delay: seek == null ? rowDelay(delay) : 0, repeatDelay: REPEAT_DELAY, defaults: { lazy: false } })
 
       // the dotted orbit flows clockwise for the whole loop, a whole number of dash periods so it ends where Figma has it
       tl.to(orbit, { attr: { 'stroke-dashoffset': DASH / 2 - 6 }, duration: FINAL, ease: 'none' }, 0)
 
-      // 1. rings expand, the white core and pentagon land, the orbit appears
-      tl.to(rings, { scale: 1, opacity: 1, duration: 1.1, ease: 'power3.out', stagger: 0.12 }, 0.05)
-      tl.to(core, { scale: 1, duration: 0.55, ease: 'back.out(1.6)' }, 0.35)
+      // 1. the pentagon lands in the white core
       tl.to(pent, { scale: 1, rotation: 0, duration: 0.6, ease: 'back.out(1.8)' }, 0.6)
-      tl.to(orbitWrap, { scale: 1, opacity: 1, duration: 0.8, ease: 'power2.out' }, 0.5)
 
       // 2. first lap: the marker reaches each arrow and point in turn; points + labels pop, the pentagon pulses
       const [t1, d1] = LAP1
@@ -114,24 +103,19 @@ export default function EvaluateCycle({ className = '', loop = true, seek }) {
       tl.to(pent, { rotation: 72, duration: 0.7, ease: 'power2.inOut' }, SETTLE)
       beat(SETTLE + 0.25, true, 0.6)
 
-      // 5. fade out and restart
-      if (loop) tl.to(scene, { opacity: 0, duration: 0.4, ease: 'power1.in' }, FADE_OUT)
+      // 5. back to the default frame (circles only) and restart
+      if (loop) tl.to([...points, ...pills, ...arrows, ...pent], { opacity: 0, duration: 0.4, ease: 'power1.in' }, fadeAt(period))
 
       // reduced motion shows the finished (Figma) frame; seek parks the timeline at that second
       const still = reduced || seek != null
       if (still) tl.pause(reduced || seek == null ? FINAL : seek, false)
-      else tl.play(0)
 
-      const onVisibility = () => {
-        if (document.hidden) tl.pause()
-        else if (!still) tl.play()
-      }
-      document.addEventListener('visibilitychange', onVisibility)
-      return () => document.removeEventListener('visibilitychange', onVisibility)
+      // runs only while the card is on screen, so the first loop starts from the default frame when it appears
+      if (!still) return playInView(tl, root)
     }, root)
 
     return () => ctx.revert()
-  }, [loop, seek])
+  }, [loop, seek, period, delay])
 
   const grad = (id, [x1, y1, x2, y2], stops) => (
     <linearGradient key={id} id={`${uid}-${id}`} x1={x1} y1={y1} x2={x2} y2={y2} gradientUnits="userSpaceOnUse">
@@ -186,15 +170,15 @@ export default function EvaluateCycle({ className = '', loop = true, seek }) {
           {POINTS.map((p) => grad(`${p.id}-pill`, p.pg, BRAND))}
         </defs>
 
-        <g data-scene>
+        <g>
           <g opacity="0.77">
-            <g data-ring>
+            <g>
               <path d="M214.5 214C265.034 214 306 173.034 306 122.5C306 71.9659 265.034 31 214.5 31C163.966 31 123 71.9659 123 122.5C123 173.034 163.966 214 214.5 214Z" fill="#CB429F" fillOpacity="0.1" filter={`url(#${uid}-f0)`} />
             </g>
-            <g data-ring>
+            <g>
               <circle cx="215" cy="123" r="74" fill={`url(#${uid}-halo)`} opacity="0.45" />
             </g>
-            <g data-orbit-wrap>
+            <g>
               {/* Figma's dotted ring: 68 dashes of 2.8 on r 73.7, one centred at 6 o'clock */}
               <circle data-orbit cx={C[0]} cy={C[1]} r={R} stroke={`url(#${uid}-dotted)`} strokeWidth="0.846385" opacity="0.45" pathLength={68} strokeDasharray={`${DASH} ${1 - DASH}`} strokeDashoffset={DASH / 2} />
             </g>
@@ -206,10 +190,10 @@ export default function EvaluateCycle({ className = '', loop = true, seek }) {
             ))}
           </g>
           <g opacity="0.65">
-            <g data-ring>
+            <g>
               <ellipse cx="215.002" cy="122.388" rx="53.9981" ry="54.4868" fill={`url(#${uid}-glow)`} fillOpacity="0.72" opacity="0.6" filter={`url(#${uid}-f1)`} />
             </g>
-            <g data-core>
+            <g>
               <circle cx="215" cy="122" r="30" fill="white" />
             </g>
           </g>

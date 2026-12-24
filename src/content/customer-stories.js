@@ -8,7 +8,7 @@ import robotArm from '@/assets/figma-home/case-3-robot-arm.jpg'
 // Card photos with the plum gradient already in the image, framed as in Figma 3316:861 ("Homepage Updated");
 // 1074x1158 = the 537x579 card at 2x. The plain photos above are still used for the small story thumbnails.
 import energyTowersCard from '@/assets/figma-home/case-1-technicians-gradient.jpg'
-import tractorCard from '@/assets/figma-home/case-2-tractor-gradient.jpg'
+import tractorCard from '@/assets/figma-home/case-2-tractor-gradient-v2.jpg'
 import robotArmCard from '@/assets/figma-home/case-3-robot-arm-gradient.jpg'
 // Story page photos (Figma "Customer- n" frames, extracted from the SVG export at source resolution)
 import techniciansPowerLines from '@/assets/figma-customers/story-technicians-power-lines.jpg'

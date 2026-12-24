@@ -2,22 +2,23 @@
 
 import { useId, useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
+import { REPEAT_DELAY, fadeAt, playInView, rowDelay } from './loopInRow.js'
 
 /**
  * IndustryWeb — the second "Built by experts…" card on the About page (Figma 3009:2368, 426×244), animated
- * with GSAP like the playbook cards (≈6.4s loop, fades out and restarts). Geometry from the Figma SVG export:
+ * with GSAP like the playbook cards (≈6.4s loop, playing only while on screen; the pink disc is the default frame and never fades, so the card is never blank). Geometry from the Figma SVG export:
  * a gradient factory node (212.57,44.81 r23) at the top of a soft pink disc (212,112 r72); a rounded
  * #72127D frame runs from x 84 up over y 43 and down to x 344 to three pills at y 160.5 ("Commercial",
  * "Service", "Operations", 102×26, white with a gradient outline); one straight #690375 spoke runs from the
  * factory down to "Service" through a ringed orange dot (the Figma diagonal spokes were removed). No caption.
  *
- *  0.10  the disc swells in, the factory node pops
+ *  0.20  the factory node pops
  *  0.50  the three pills pop in left to right
  *  1.10  the frame and spokes draw down from the factory, the dots pop as they pass
  *  3.00  cycles 1.4s apart: a pulse runs down each spoke from the factory to its pill
- *  5.90  everything fades out; the loop restarts at 6.2
+ *  5.90  everything but the disc fades out; the loop restarts at 6.2
  *
- * Props: className, loop (default true), seek (dev only: pause the timeline at this second), onComplete
+ * Props: className, loop (default true), period / delay (loop length and start offset, see loopInRow.js), seek (dev only: pause the timeline at this second), onComplete
  */
 const BLUE = '#690375'
 const ARC = '#72127D'
@@ -44,9 +45,8 @@ const PILLS = [
   ['Service', 162.5],
   ['Operations', 293.5],
 ]
-const FADE_OUT = 5.9
 
-export default function IndustryWeb({ className = '', loop = true, seek, onComplete }) {
+export default function IndustryWeb({ className = '', loop = true, seek, period = 6.6, delay = 0, onComplete }) {
   const rootRef = useRef(null)
   const uid = useId().replace(/:/g, '')
   const onCompleteRef = useRef(onComplete)
@@ -60,8 +60,7 @@ export default function IndustryWeb({ className = '', loop = true, seek, onCompl
     const q = gsap.utils.selector(root)
 
     const ctx = gsap.context(() => {
-      const scene = q('[data-scene]')
-      const glow = q('[data-glow]')
+      const content = q('[data-content]')
       const factory = q('[data-factory]')
       const pills = q('[data-pill]')
       const lines = q('[data-line]')
@@ -69,8 +68,7 @@ export default function IndustryWeb({ className = '', loop = true, seek, onCompl
       const travelers = q('[data-traveler]')
 
       const reset = () => {
-        gsap.set(scene, { opacity: 1 })
-        gsap.set(glow, { svgOrigin: '212 112', scale: 0.85, opacity: 0 })
+        gsap.set(content, { opacity: 1 })
         gsap.set(factory, { svgOrigin: '212.57 44.81', scale: 0, opacity: 0 })
         pills.forEach((p) => gsap.set(p, { svgOrigin: p.dataset.origin, scale: 0.8, opacity: 0 }))
         gsap.set(lines, { attr: { 'stroke-dasharray': 1, 'stroke-dashoffset': 1 } })
@@ -80,15 +78,16 @@ export default function IndustryWeb({ className = '', loop = true, seek, onCompl
       reset()
 
       const tl = gsap.timeline({
+        paused: true,
         repeat: loop ? -1 : 0,
-        repeatDelay: 0.3,
+        delay: seek == null ? rowDelay(delay) : 0,
+        repeatDelay: REPEAT_DELAY,
         onRepeat: reset,
         onComplete: () => onCompleteRef.current?.(),
         defaults: { lazy: false },
       })
 
-      // 1. disc, factory, pills
-      tl.to(glow, { scale: 1, opacity: 1, duration: 0.9, ease: 'power2.out' }, 0.1)
+      // 1. factory, pills
       tl.to(factory, { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(1.8)' }, 0.2)
       pills.forEach((p, i) => tl.to(p, { scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(1.6)' }, 0.5 + i * 0.15))
 
@@ -103,24 +102,20 @@ export default function IndustryWeb({ className = '', loop = true, seek, onCompl
         })
       })
 
-      // 4. fade out
-      tl.to(scene, { opacity: 0, duration: 0.4, ease: 'power1.in' }, FADE_OUT)
+      // 4. fade back to the default frame
+      tl.to(content, { opacity: 0, duration: 0.4, ease: 'power1.in' }, fadeAt(period))
 
       if (seek != null) {
         tl.pause(seek, false)
         gsap.ticker.tick()
       }
 
-      const onVisibility = () => {
-        if (document.hidden) tl.pause()
-        else if (seek == null) tl.play()
-      }
-      document.addEventListener('visibilitychange', onVisibility)
-      return () => document.removeEventListener('visibilitychange', onVisibility)
+      // runs only while the card is on screen, so the first loop starts from the default frame when it appears
+      if (seek == null) return playInView(tl, root)
     }, root)
 
     return () => ctx.revert()
-  }, [loop, seek])
+  }, [loop, seek, period, delay])
 
   return (
     <div ref={rootRef} className={`flex h-full w-full items-center justify-center ${className}`}>
@@ -143,10 +138,10 @@ export default function IndustryWeb({ className = '', loop = true, seek, onCompl
           </filter>
         </defs>
 
-        <g data-scene>
-          {/* soft pink disc */}
-          <circle data-glow cx="212.04" cy="112.21" r="72" fill={url('glow')} opacity="0.6" />
+        {/* soft pink disc, always visible */}
+        <circle cx="212.04" cy="112.21" r="72" fill={url('glow')} />
 
+        <g data-content>
           {/* frame + spokes (drawn top-down) */}
           <path data-line d={FRAME} stroke={ARC} strokeWidth="1.19" strokeLinecap="round" strokeLinejoin="round" pathLength={1} />
           {SPOKES.map((d) => (

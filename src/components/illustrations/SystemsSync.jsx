@@ -2,25 +2,25 @@
 
 import { useId, useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
+import { REPEAT_DELAY, fadeAt, playInView, rowDelay } from './loopInRow.js'
 import salesforceLogo from '@/assets/figma-about/logo-salesforce.png'
 import sapLogo from '@/assets/figma-about/logo-sap.png'
 
 /**
  * SystemsSync — the third "Built by experts…" card on the About page (Figma 3009:2433, 419×244, centred in the
- * 426-wide card box by the viewBox offset), animated with GSAP like the other cards (≈6.4s loop, fades out and
- * restarts). Geometry from the Figma SVG export: two soft discs (137.98,103 r75.6 orange; 281.2,103 r75.6 pink)
+ * 426-wide card box by the viewBox offset), animated with GSAP like the other cards (≈6.4s loop, playing only while on
+ * screen; the two discs with their dashed circles are the default frame and never fade, so the card is never blank). Geometry from the Figma SVG export: two soft discs (137.98,103 r75.6 orange; 281.2,103 r75.6 pink)
  * with dashed inner circles (r60), the Salesforce logo (80,82 60×42) and the SAP logo (277,86.5 66×32; both ≈1.4× the
  * Figma size), a white
  * sync node with a gradient outline and gradient two-arrow icon (209.5,102.5 r23.5), and a dashed connector at
  * y 103 between ringed orange dots at x 149 and 266. Caption "Systems Connected. Work Aligned."
  *
- *  0.20  the two discs grow in, the dashed circles fade in
- *  0.90  the Salesforce logo, the sync node and the SAP logo pop in
+ *  0.40  the Salesforce logo, the sync node and the SAP logo pop in
  *  1.50  the connector draws in from both logos, the dots pop
  *  3.00  cycles 1.5s apart: a pulse runs from each logo to the sync node, the icon turns a half turn
- *  5.90  everything fades out; the loop restarts at 6.2
+ *  5.90  everything but the discs fades out; the loop restarts at 6.2
  *
- * Props: className, loop (default true), seek (dev only: pause the timeline at this second), onComplete
+ * Props: className, loop (default true), period / delay (loop length and start offset, see loopInRow.js), seek (dev only: pause the timeline at this second), onComplete
  */
 const CORAL = '#E84C20'
 const BRAND_STOPS = (
@@ -38,9 +38,8 @@ const SOFT_STOPS = (
 )
 // the connector, drawn from each logo in towards the sync node
 const LINKS = ['M149 103 H209.5', 'M266 103 H209.5']
-const FADE_OUT = 5.9
 
-export default function SystemsSync({ className = '', loop = true, seek, onComplete }) {
+export default function SystemsSync({ className = '', loop = true, seek, period = 6.6, delay = 0, onComplete }) {
   const rootRef = useRef(null)
   const uid = useId().replace(/:/g, '')
   const onCompleteRef = useRef(onComplete)
@@ -54,9 +53,7 @@ export default function SystemsSync({ className = '', loop = true, seek, onCompl
     const q = gsap.utils.selector(root)
 
     const ctx = gsap.context(() => {
-      const scene = q('[data-scene]')
-      const rings = q('[data-ring]')
-      const dashed = q('[data-dashed]')
+      const content = q('[data-content]')
       const nodes = q('[data-node]')
       const links = q('[data-link]')
       const dots = q('[data-dot]')
@@ -64,9 +61,7 @@ export default function SystemsSync({ className = '', loop = true, seek, onCompl
       const icon = q('[data-icon]')[0]
 
       const reset = () => {
-        gsap.set(scene, { opacity: 1 })
-        rings.forEach((r) => gsap.set(r, { svgOrigin: r.dataset.origin, scale: 0.85, opacity: 0 }))
-        gsap.set(dashed, { opacity: 0 })
+        gsap.set(content, { opacity: 1 })
         nodes.forEach((n) => gsap.set(n, { svgOrigin: n.dataset.origin, scale: 0, opacity: 0 }))
         gsap.set(links, { attr: { 'stroke-dasharray': 1, 'stroke-dashoffset': 1 } })
         dots.forEach((d) => gsap.set(d, { svgOrigin: d.dataset.origin, scale: 0, opacity: 0 }))
@@ -76,25 +71,23 @@ export default function SystemsSync({ className = '', loop = true, seek, onCompl
       reset()
 
       const tl = gsap.timeline({
+        paused: true,
         repeat: loop ? -1 : 0,
-        repeatDelay: 0.3,
+        delay: seek == null ? rowDelay(delay) : 0,
+        repeatDelay: REPEAT_DELAY,
         onRepeat: reset,
         onComplete: () => onCompleteRef.current?.(),
         defaults: { lazy: false },
       })
 
-      // 1. discs + dashed circles
-      tl.to(rings, { scale: 1, opacity: 1, duration: 0.9, ease: 'power2.out', stagger: 0.15 }, 0.2)
-      tl.to(dashed, { opacity: 1, duration: 0.4, stagger: 0.1 }, 0.7)
+      // 1. Salesforce, sync node, SAP
+      nodes.forEach((n, i) => tl.to(n, { scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(1.6)' }, 0.4 + i * 0.15))
 
-      // 2. Salesforce, sync node, SAP
-      nodes.forEach((n, i) => tl.to(n, { scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(1.6)' }, 0.9 + i * 0.15))
-
-      // 3. connector + dots
+      // 2. connector + dots
       tl.to(dots, { scale: 1, opacity: 1, duration: 0.3, ease: 'back.out(2)', stagger: 0.1 }, 1.5)
       tl.to(links, { attr: { 'stroke-dashoffset': 0 }, duration: 0.45, ease: 'power1.inOut' }, 1.6)
 
-      // 4. sync cycles
+      // 3. sync cycles
       ;[3.0, 4.5].forEach((T) => {
         travelers.forEach((t) => {
           tl.fromTo(t, { attr: { 'stroke-dashoffset': 0.3 } }, { attr: { 'stroke-dashoffset': -1 }, duration: 0.45, ease: 'power1.inOut', immediateRender: false }, T)
@@ -102,24 +95,20 @@ export default function SystemsSync({ className = '', loop = true, seek, onCompl
         tl.to(icon, { rotation: '+=180', duration: 0.7, ease: 'power1.inOut' }, T + 0.35)
       })
 
-      // 5. fade out
-      tl.to(scene, { opacity: 0, duration: 0.4, ease: 'power1.in' }, FADE_OUT)
+      // 4. fade back to the default frame
+      tl.to(content, { opacity: 0, duration: 0.4, ease: 'power1.in' }, fadeAt(period))
 
       if (seek != null) {
         tl.pause(seek, false)
         gsap.ticker.tick()
       }
 
-      const onVisibility = () => {
-        if (document.hidden) tl.pause()
-        else if (seek == null) tl.play()
-      }
-      document.addEventListener('visibilitychange', onVisibility)
-      return () => document.removeEventListener('visibilitychange', onVisibility)
+      // runs only while the card is on screen, so the first loop starts from the default frame when it appears
+      if (seek == null) return playInView(tl, root)
     }, root)
 
     return () => ctx.revert()
-  }, [loop, seek])
+  }, [loop, seek, period, delay])
 
   const dot = (cx) => (
     <g data-dot data-origin={`${cx} 103`}>
@@ -158,13 +147,15 @@ export default function SystemsSync({ className = '', loop = true, seek, onCompl
           ))}
         </defs>
 
-        <g data-scene>
-          {/* the two soft discs and their dashed inner circles */}
-          <circle data-ring data-origin="137.98 103" cx="137.98" cy="103" r="75.64" fill={url('orange')} opacity="0.45" />
-          <circle data-ring data-origin="281.2 102.98" cx="281.2" cy="102.98" r="75.64" fill={url('pink')} opacity="0.6" />
-          <circle data-dashed cx="138.36" cy="103.04" r="60.04" stroke={url('soft')} strokeOpacity="0.45" strokeWidth="0.6" strokeDasharray="2.3 3.2" />
-          <circle data-dashed cx="280.81" cy="103.04" r="60.04" stroke={url('soft')} strokeOpacity="0.45" strokeWidth="0.6" strokeDasharray="2.3 3.2" />
+        {/* the two soft discs and their dashed inner circles, always visible */}
+        <g>
+          <circle cx="137.98" cy="103" r="75.64" fill={url('orange')} />
+          <circle cx="281.2" cy="102.98" r="75.64" fill={url('pink')} />
+          <circle cx="138.36" cy="103.04" r="60.04" stroke={url('soft')} strokeOpacity="0.45" strokeWidth="0.6" strokeDasharray="2.3 3.2" />
+          <circle cx="280.81" cy="103.04" r="60.04" stroke={url('soft')} strokeOpacity="0.45" strokeWidth="0.6" strokeDasharray="2.3 3.2" />
+        </g>
 
+        <g data-content>
           {/* dashed connector (revealed through drawing masks) + travelling pulses */}
           {LINKS.map((d, i) => (
             <path key={d} d={d} mask={url(`l${i}`)} stroke={url('line')} strokeOpacity="0.45" strokeWidth="0.6" strokeDasharray="2.83 4.05" />

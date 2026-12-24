@@ -15,7 +15,7 @@ export default function PlatformSecurity({ title, badges = [], items = [] }) {
           {badges.length > 0 && (
             <Reveal as="ul" delay={0.1} className="flex flex-wrap gap-[8px] md:gap-[14px]" aria-label="Certifications">
               {badges.map((badge) => (
-                <li key={badge} className="flex h-[40px] items-center gap-[10px] rounded-full border border-plum bg-white pr-[14px] pl-[10px] md:h-[44px] md:gap-[20px] md:pr-[20px] md:pl-[13px]">
+                <li key={badge} className="flex h-[40px] items-center gap-[10px] rounded-full border border-[#61605e]/20 bg-white pr-[14px] pl-[10px] md:h-[44px] md:gap-[20px] md:pr-[20px] md:pl-[13px]">
                   <span className="flex size-[22px] items-center justify-center rounded-full bg-plum text-white md:size-[24px]">
                     <Check />
                   </span>

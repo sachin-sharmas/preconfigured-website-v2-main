@@ -25,20 +25,20 @@ export default function TeamCards({ title, intro, pills = [], cards = [] }) {
   const [active, setActive] = useState(0)
 
   return (
-    <Section className="lg:pb-[126px]">
+    <Section className="lg:pb-[75px]">
       <CornerDots position="top-left" width={506} height={50} fade={false} className="max-md:hidden" />
       <CornerDots position="top-right" width={632} height={367} fade={false} />
       <CornerDots position="bottom-left" width={640} height={250} phoneHeight={50} fade={false} />
       <Container className="flex flex-col items-start">
         <SectionHeading title={title} intro={intro} introGap="md" titleClassName="max-w-[535px]" introClassName="max-w-[669px]" />
 
-        {/* expertise tags (Figma 2909:1278): plum 1px outline, plum 500 20px text, 44px tall, 17px apart; static, not links */}
+        {/* expertise tags (Figma 2909:1278): grey (#61605E 20%) 1px outline, plum 500 18px text, 44px tall, 12px apart; static, not links */}
         {pills.length > 0 && (
-          <Reveal as="ul" delay={0.1} className="mt-[20px] flex flex-wrap gap-[10px] md:mt-[31px] md:gap-[17px]">
+          <Reveal as="ul" delay={0.1} className="mt-[20px] flex flex-wrap gap-[10px] md:mt-[31px] md:gap-[12px]">
             {pills.map((pill) => (
               <li
                 key={pill}
-                className="flex h-[36px] items-center rounded-full border border-plum px-[12px] font-sans text-[15px] leading-[20px] font-medium text-plum md:h-[44px] md:text-[20px] md:leading-[24px]"
+                className="flex h-[36px] items-center rounded-full border border-[#61605e]/20 px-[14px] font-sans text-[15px] leading-[20px] font-medium tracking-[-0.01em] text-plum md:h-[44px] md:px-[20px] md:text-[18px] md:leading-[24px]"
               >
                 {pill}
               </li>
@@ -46,7 +46,7 @@ export default function TeamCards({ title, intro, pills = [], cards = [] }) {
           </Reveal>
         )}
 
-        <Reveal delay={0.1} className="mt-[32px] w-full md:mt-[62px] lg:mt-[86px]">
+        <Reveal delay={0.1} className="mt-[32px] w-full md:mt-[48px]">
           <div
             className="flex w-full flex-col gap-[10px] lg:h-[383px] lg:flex-row"
             onPointerLeave={(e) => {

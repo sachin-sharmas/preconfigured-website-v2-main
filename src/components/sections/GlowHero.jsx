@@ -39,12 +39,12 @@ export default function GlowHero({ title, accent, description, image, edge, alt 
       </div>
 
       <div className={`relative z-[1] mx-auto flex min-h-[560px] w-full max-w-[1440px] flex-col justify-end px-[20px] pt-[120px] pb-[48px] md:h-[780px] md:px-[64px] md:pb-[126px] ${mobileImage ? 'max-md:min-h-0 max-md:justify-start max-md:pt-[109px] max-md:pr-[12px] max-md:pl-[26px]' : ''}`}>
-        <Reveal as="h1" delay={0.1} className={`font-display text-[min(36px,9.5vw)] leading-[1.1111] font-bold tracking-[-0.03em] md:tracking-normal md:text-[52px] md:leading-[58px] lg:text-[64px] lg:leading-[70px]`}>
+        <Reveal as="h1" delay={0.1} className={`font-display text-[min(36px,9.5vw)] leading-[1.1111] font-bold tracking-[-0.03em] md:tracking-normal md:text-[52px] md:leading-[58px] lg:text-[70px] lg:leading-[76px]`}>
           {/* \n in the title breaks the line on every screen, in the accent on phones only */}
           <span className={`block whitespace-pre-line text-plum ${mobileTitle ? 'max-md:hidden' : ''}`}>{title}</span>
           {accent && ' '}
-          {/* the gradient runs across the Figma text box (798px, 329px on phones), so the line ends on rose, not orange; the padding gives the descenders room */}
-          {accent && <span className={`-mb-[0.2em] block w-full max-w-[798px] pb-[0.2em] text-brand-gradient max-md:max-w-[329px] max-md:whitespace-pre-line ${mobileTitle ? 'max-md:hidden' : ''}`}>{accent}</span>}
+          {/* the gradient runs across the Figma text box (798px at 64px type, so 873px at 70px; 329px on phones), so the line ends on rose, not orange; the padding gives the descenders room */}
+          {accent && <span className={`-mb-[0.2em] block w-full max-w-[798px] lg:max-w-[873px] pb-[0.2em] text-brand-gradient max-md:max-w-[329px] max-md:whitespace-pre-line ${mobileTitle ? 'max-md:hidden' : ''}`}>{accent}</span>}
           {/* phones, when the copy breaks differently: the accent runs on from the title's last line, its gradient starting afresh on each line */}
           {mobileTitle && (
             <span className="block whitespace-pre-line text-plum md:hidden">
@@ -55,7 +55,7 @@ export default function GlowHero({ title, accent, description, image, edge, alt 
         </Reveal>
         {description && (
           <Reveal delay={0.3}>
-            <p className={`max-w-[474px] lg:max-w-[567px] pt-[20px] font-display text-[17px] leading-[24px] font-normal text-plum md:pt-[21px] md:text-[20px] lg:text-[24px] ${mobileImage ? 'max-md:max-w-[322px] max-md:pt-[12px]' : ''}`}>{description}</p>
+            <p className={`max-w-[474px] lg:max-w-[567px] pt-[20px] font-display text-[17px] leading-[24px] font-normal text-plum md:pt-[21px] md:text-[20px] md:leading-[30px] lg:text-[24px] ${mobileImage ? 'max-md:max-w-[322px] max-md:pt-[12px]' : ''}`}>{description}</p>
           </Reveal>
         )}
       </div>

@@ -13,7 +13,7 @@ export const metadata = {
 export default function PlatformPage() {
   return (
     <>
-      <PlatformHero title={HERO.title} accent={HERO.accent} image={HERO.image} mobileImage={HERO.mobileImage} alt={HERO.alt} layers={COMPOSITE_LAYERS} edge={HERO.edge} titleWidth="max-w-[796px]" />
+      <PlatformHero title={HERO.title} accent={HERO.accent} image={HERO.image} mobileImage={HERO.mobileImage} alt={HERO.alt} layers={COMPOSITE_LAYERS} edge={HERO.edge} titleWidth="max-w-[796px] lg:max-w-[871px]" />
       <main>
         <PlatformFeatures title={ENTERPRISE.title} items={ENTERPRISE.items} image={ENTERPRISE.image} alt={ENTERPRISE.alt} />
         <PlatformSecurity title={SECURITY.title} badges={SECURITY.badges} items={SECURITY.items} />

@@ -31,11 +31,11 @@ export const COMPOSITE_LAYERS = {
   fade: 'hidden',
 }
 // banner text (Figma 3603:1026): the title's last line ends 217px above the bottom of the 780px banner, on the 64px gutter.
-// `titleWidth` is each banner's Figma text box: the accent gradient runs across it, so it sets how far towards orange the line gets.
+// `titleWidth` is each banner's Figma text box (lg: the same box for 70px type, Figma's is 64px): the accent gradient runs across it, so it sets how far towards orange the line gets.
 const PLATFORM_CONTENT = 'px-[20px] pb-[48px] md:px-[64px] md:pb-[217px]'
-const PLATFORM_TITLE = 'text-[40px] leading-[44px] md:text-[56px] md:leading-[62px] lg:text-[64px] lg:leading-[70px]'
+const PLATFORM_TITLE = 'text-[40px] leading-[44px] md:text-[56px] md:leading-[62px] lg:text-[70px] lg:leading-[76px]'
 
-export default function PlatformHero({ title, accent, image, edge, alt = '', layers, contentClassName = PLATFORM_CONTENT, titleClassName = PLATFORM_TITLE, titleWidth = 'max-w-[713px]', heightClassName = 'h-[480px] md:h-[780px]', mobileImage, mobileTitle, mobileAccent, mobileGutter = 'max-md:pl-[26px]', mobileAccentClassName = 'max-md:max-w-[329px]' }) {
+export default function PlatformHero({ title, accent, image, edge, alt = '', layers, contentClassName = PLATFORM_CONTENT, titleClassName = PLATFORM_TITLE, titleWidth = 'max-w-[713px] lg:max-w-[780px]', heightClassName = 'h-[480px] md:h-[780px]', mobileImage, mobileTitle, mobileAccent, mobileGutter = 'max-md:pl-[26px]', mobileAccentClassName = 'max-md:max-w-[329px]' }) {
   const l = { ...PLATFORM_LAYERS, ...layers }
   return (
     <section className={`relative w-full overflow-hidden bg-white ${heightClassName} ${mobileImage ? 'max-md:h-[192.31vw] max-md:max-h-[924px] max-md:landscape:max-h-[600px]' : ''}`}>

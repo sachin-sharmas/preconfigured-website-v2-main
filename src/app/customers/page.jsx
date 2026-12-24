@@ -19,7 +19,7 @@ export default function CustomersPage() {
         mobileImage={HERO.mobileImage}
         alt={HERO.alt}
         layers={COMPOSITE_LAYERS} edge={HERO.edge}
-        titleWidth="max-w-[613px]"
+        titleWidth="max-w-[613px] lg:max-w-[671px]"
       />
       <main>
         <LogoStrip />

@@ -6,6 +6,7 @@ import CtaBanner from '@/components/sections/CtaBanner.jsx'
 import SilosChart from '@/components/illustrations/SilosChart.jsx'
 import RethinkWorkMap from '@/components/illustrations/RethinkWorkMap.jsx'
 import EvaluateCycle from '@/components/illustrations/EvaluateCycle.jsx'
+import { ROW_DELAYS } from '@/components/illustrations/loopInRow.js'
 import { HERO, PLAYBOOK, STEPS, TEAM } from '@/content/ai-transformation.js'
 
 export const metadata = {
@@ -13,7 +14,13 @@ export const metadata = {
   description: 'AI is not another system to roll out.',
 }
 
-const MEDIA = { team: <SilosChart />, work: <RethinkWorkMap />, ongoing: <EvaluateCycle /> }
+// one loop length and staggered starts, so the three never restart (near empty) at the same time
+const PERIOD = 7.3
+const MEDIA = {
+  team: <SilosChart period={PERIOD} />,
+  work: <RethinkWorkMap period={PERIOD} delay={ROW_DELAYS[1]} />,
+  ongoing: <EvaluateCycle period={PERIOD} delay={ROW_DELAYS[2]} />,
+}
 // RethinkWorkMap's two panels and SilosChart's background reach the card edges, so neither is scaled (SilosChart
 // shrinks its own chart inside)
 const ART_SCALE = { team: 1, work: 1 }
@@ -37,7 +44,7 @@ export default function AiTransformationPage() {
         layers={COMPOSITE_LAYERS}
         edge={HERO.edge}
         heightClassName="h-[600px] md:h-[780px]"
-        titleWidth="max-w-[664px]"
+        titleWidth="max-w-[664px] lg:max-w-[726px]"
       />
       <main>
         <FeatureCards

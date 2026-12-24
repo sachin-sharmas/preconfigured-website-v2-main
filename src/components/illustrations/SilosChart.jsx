@@ -2,11 +2,12 @@
 
 import { useId, useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
+import { REPEAT_DELAY, fadeAt, playInView, rowDelay } from './loopInRow.js'
 
 // "AI is not bought for a team" card, Figma 3191:1045 (427×244). Geometry, colours and gradients are
 // taken 1:1 from the Figma node. Loop ≈7.2s: glow + baseline, the three "silo" bars rise, "Silos"
 // appears, the dashed line draws from the left dot across the bars to the "Work" dot, which pulses,
-// then everything fades and restarts. Props: className, loop (default true), seek (pause at this second).
+// then everything fades and restarts. Props: className, loop (default true), period / delay (see loopInRow.js), seek (pause at this second).
 
 // Figma "Vector 27" (rotated 180°), in frame coordinates: starts at the Work dot, ends at the left dot
 const ART_SCALE = 0.88 // the chart is drawn a little smaller than the Figma frame, inside the full-size glow
@@ -24,9 +25,8 @@ const PINK = '#CB429F'
 const DOT = '#E84C20'
 const WORK = { cx: 322.765, cy: 73.045 }
 const LEFT = { cx: 85.385, cy: 132.395 }
-const FADE_OUT = 6.6
 
-export default function SilosChart({ className = '', loop = true, seek }) {
+export default function SilosChart({ className = '', loop = true, seek, period = 7.3, delay = 0 }) {
   const rootRef = useRef(null)
   const uid = useId().replace(/:/g, '')
 
@@ -60,7 +60,7 @@ export default function SilosChart({ className = '', loop = true, seek }) {
       }
       reset()
 
-      const tl = gsap.timeline({ repeat: loop ? -1 : 0, repeatDelay: 0.3, onRepeat: reset, defaults: { lazy: false } })
+      const tl = gsap.timeline({ paused: true, repeat: loop ? -1 : 0, delay: seek == null ? rowDelay(delay) : 0, repeatDelay: REPEAT_DELAY, onRepeat: reset, defaults: { lazy: false } })
 
       // 1. backdrop glow and the baseline
       tl.to(glow, { opacity: 1, duration: 1, ease: 'power1.out' }, 0)
@@ -78,23 +78,19 @@ export default function SilosChart({ className = '', loop = true, seek }) {
         tl.fromTo(pulse, { scale: 1, opacity: 0.6 }, { scale: 3.4, opacity: 0, duration: 1.1, ease: 'power1.out', immediateRender: false }, t),
       )
       // 5. fade and restart (only when looping, so a one-shot run ends on the finished frame)
-      if (loop) tl.to(scene, { opacity: 0, duration: 0.4, ease: 'power1.in' }, FADE_OUT)
-      else tl.to({}, { duration: 0.01 }, FADE_OUT)
+      if (loop) tl.to(scene, { opacity: 0, duration: 0.4, ease: 'power1.in' }, fadeAt(period))
+      else tl.to({}, { duration: 0.01 }, fadeAt(period))
 
       const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
       if (seek != null) tl.pause(seek, false)
-      else if (reduced) tl.pause(FADE_OUT - 0.01, false)
+      else if (reduced) tl.pause(fadeAt(period) - 0.01, false)
 
-      const onVisibility = () => {
-        if (document.hidden) tl.pause()
-        else if (seek == null && !reduced) tl.play()
-      }
-      document.addEventListener('visibilitychange', onVisibility)
-      return () => document.removeEventListener('visibilitychange', onVisibility)
+      // runs only while the card is on screen, so the first loop starts from the default frame when it appears
+      if (seek == null && !reduced) return playInView(tl, root)
     }, root)
 
     return () => ctx.revert()
-  }, [loop, seek])
+  }, [loop, seek, period, delay])
 
   const text = { fontSize: 16, fontWeight: 600, fill: '#0F172A', fontFamily: 'var(--font-sans)', textAnchor: 'middle' }
 

@@ -2,15 +2,16 @@
 
 import { useId, useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
+import { REPEAT_DELAY, fadeAt, playInView, rowDelay } from './loopInRow.js'
 
 // "AI changes how work gets done" card (Figma 3191:1063, 427×244). Two panels: the old way (team -> a
 // square-routed dashed process -> stack, left) and the rethought way (team -> one free curve -> stack,
-// right), "Rethink the work" underneath. Loop ≈7.7s:
-//  0.1  glow and panels fade in, the left team node pops
-//  0.9  the rigid route draws segment by segment, its waypoints pop as it passes, the stack joins
-//  3.4  right nodes pop, the free curve flows in, its dot pops, the caption appears
-//  6.4  finished frame (= Figma) holds; 7.0 fade out, restart
-// Props: className, loop (default true), seek (pause the timeline at this second)
+// right), "Rethink the work" underneath. The glow and the left panel with its two round nodes are the default frame and never fade,
+// so the card is never blank. Loop ≈7.3s, playing only while on screen:
+//  0.5  the rigid route draws segment by segment, its waypoints pop as it passes
+//  3.0  the right panel appears, its nodes pop, the free curve flows in, its dot pops, the caption appears
+//  6.0  finished frame (= Figma) holds; 6.6 back to the default frame, restart
+// Props: className, loop (default true), period / delay (loop length and start offset, see loopInRow.js), seek (pause the timeline at this second)
 
 const INK = '#690375'
 const ORANGE = '#E84C20'
@@ -62,11 +63,11 @@ const CONNECT = [159.93, 120.93]
 // nodes are drawn at the right panel's coordinates and shifted into the left panel
 const LEFT_TEAM = 'translate(-198.3 -0.36)'
 const LEFT_STACK = 'translate(-185.4 -1.43)'
-const DRAW_START = 0.9
+const DRAW_START = 0.5
 const SPEED = 190
 const STEP_GAP = 0.04
 
-export default function RethinkWorkMap({ className = '', loop = true, seek }) {
+export default function RethinkWorkMap({ className = '', loop = true, seek, period = 7.3, delay = 0 }) {
   const rootRef = useRef(null)
   const uid = useId().replace(/:/g, '')
   const id = (n) => `${uid}-${n}`
@@ -79,9 +80,8 @@ export default function RethinkWorkMap({ className = '', loop = true, seek }) {
     const q = gsap.utils.selector(root)
 
     const ctx = gsap.context(() => {
-      const scene = q('[data-scene]')
-      const glow = q('[data-glow]')
-      const panels = q('[data-panel]')
+      const content = q('[data-content]')
+      const panel = q('[data-panel]')
       const pops = q('[data-pop]')
       const reveal = q('[data-reveal]')[0]
       const curve = q('[data-curve]')[0]
@@ -91,9 +91,8 @@ export default function RethinkWorkMap({ className = '', loop = true, seek }) {
       const scale = L / TOTAL
 
       const reset = () => {
-        gsap.set(scene, { opacity: 1 })
-        gsap.set(glow, { svgOrigin: '213.5 122', scale: 0.9, opacity: 0 })
-        panels.forEach((p) => gsap.set(p, { svgOrigin: p.dataset.origin, scale: 0.97, opacity: 0 }))
+        gsap.set(content, { opacity: 1 })
+        gsap.set(panel, { svgOrigin: '308.9 122.06', scale: 0.97, opacity: 0 })
         pops.forEach((p) => gsap.set(p, { svgOrigin: p.dataset.origin, scale: 0, opacity: 0 }))
         gsap.set(reveal, { attr: { 'stroke-dasharray': `${L} ${L}`, 'stroke-dashoffset': L } })
         gsap.set(curve, { attr: { 'stroke-dasharray': 1, 'stroke-dashoffset': 1 } })
@@ -101,15 +100,10 @@ export default function RethinkWorkMap({ className = '', loop = true, seek }) {
       }
       reset()
 
-      const tl = gsap.timeline({ repeat: loop ? -1 : 0, repeatDelay: 0.3, onRepeat: reset, defaults: { lazy: false } })
+      const tl = gsap.timeline({ paused: true, repeat: loop ? -1 : 0, delay: seek == null ? rowDelay(delay) : 0, repeatDelay: REPEAT_DELAY, onRepeat: reset, defaults: { lazy: false } })
       const pop = (els, t, ease = 'back.out(1.7)', duration = 0.4) => tl.to(els, { scale: 1, opacity: 1, duration, ease }, t)
 
-      // 1. glow, panels, the team on the left
-      tl.to(glow, { scale: 1, opacity: 1, duration: 1, ease: 'power2.out' }, 0.1)
-      tl.to(panels, { scale: 1, opacity: 1, duration: 0.5, ease: 'power2.out', stagger: 0.15 }, 0.2)
-      pop(byKey('team-l'), 0.6)
-
-      // 2. the rigid process draws one segment at a time; waypoints pop as the line reaches them
+      // 1. the rigid process draws one segment at a time; waypoints pop as the line reaches them
       const segStart = []
       let t = DRAW_START
       SEG.forEach((len, i) => {
@@ -128,7 +122,8 @@ export default function RethinkWorkMap({ className = '', loop = true, seek }) {
       pop(byKey('stack-l'), reach(CONNECT))
       const drawEnd = t
 
-      // 3. the rethought way: nodes, one free curve, its dot, the caption
+      // 2. the rethought way: its panel, nodes, one free curve, its dot, the caption
+      tl.to(panel, { scale: 1, opacity: 1, duration: 0.5, ease: 'power2.out' }, drawEnd - 0.25)
       const R0 = drawEnd + 0.1
       pop(byKey('team-r'), R0)
       pop(byKey('stack-r'), R0 + 0.12)
@@ -136,24 +131,20 @@ export default function RethinkWorkMap({ className = '', loop = true, seek }) {
       pop(byKey('curve-dot'), R0 + 0.6, 'back.out(2.4)', 0.3)
       tl.to(caption, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }, R0 + 0.95)
 
-      // 4. hold the finished frame, then fade out (no colour pulse along the paths)
-      tl.to(scene, { opacity: 0, duration: 0.4, ease: 'power1.in' }, R0 + 2.8)
+      // 3. hold the finished frame, then fade back to the default frame (no colour pulse along the paths)
+      tl.to(content, { opacity: 0, duration: 0.4, ease: 'power1.in' }, fadeAt(period))
 
       if (seek != null) {
         tl.pause(seek, false)
         gsap.ticker.tick()
       }
 
-      const onVisibility = () => {
-        if (document.hidden) tl.pause()
-        else if (seek == null) tl.play()
-      }
-      document.addEventListener('visibilitychange', onVisibility)
-      return () => document.removeEventListener('visibilitychange', onVisibility)
+      // runs only while the card is on screen, so the first loop starts from the default frame when it appears
+      if (seek == null) return playInView(tl, root)
     }, root)
 
     return () => ctx.revert()
-  }, [loop, seek])
+  }, [loop, seek, period, delay])
 
   const grad = (name, x1, y1, x2, y2) => (
     <linearGradient key={name} id={id(name)} gradientUnits="userSpaceOnUse" x1={x1} y1={y1} x2={x2} y2={y2}>
@@ -240,26 +231,21 @@ export default function RethinkWorkMap({ className = '', loop = true, seek }) {
         </defs>
 
         <rect width="427" height="244" fill="#F9F7FA" />
-        <g data-scene>
-          <path data-glow d="M213.5 308C316.5 308 400 224.72 400 122C400 19.28 316.5 -64 213.5 -64C110.5 -64 27 19.28 27 122C27 224.72 110.5 308 213.5 308Z" fill={url('glow')} />
+        <path d="M213.5 308C316.5 308 400 224.72 400 122C400 19.28 316.5 -64 213.5 -64C110.5 -64 27 19.28 27 122C27 224.72 110.5 308 213.5 308Z" fill={url('glow')} />
+        {/* left panel, always visible */}
+        <rect x="26" y="65" width="182.2" height="114.1" rx="11.83" fill="#fff" stroke="#CB429F" strokeOpacity="0.27" strokeWidth="0.645" />
 
+        <g data-content>
           {/* right panel: the rethought way */}
-          <rect data-panel data-origin="308.9 122.06" x="217.8" y="65" width="182.2" height="114.1" rx="11.83" fill="#fff" stroke="#CB429F" strokeOpacity="0.27" strokeWidth="0.645" />
+          <rect data-panel x="217.8" y="65" width="182.2" height="114.1" rx="11.83" fill="#fff" stroke="#CB429F" strokeOpacity="0.27" strokeWidth="0.645" />
           <path data-curve d={CURVE} pathLength={1} stroke={INK} strokeWidth="0.807" />
           <circle data-pop="curve-dot" data-origin="308.78 118.65" cx="308.78" cy="118.65" r="2.73" fill={ORANGE} />
           <g data-pop="team-r" data-origin="251.19 122.37">{teamNode}</g>
           <g data-pop="stack-r" data-origin="366.3 122.37">{stackNode}</g>
 
-          {/* left panel: the old, square-routed process */}
-          <rect data-panel data-origin="117.1 122.06" x="26" y="65" width="182.2" height="114.1" rx="11.83" fill="#fff" stroke="#CB429F" strokeOpacity="0.27" strokeWidth="0.645" />
+          {/* the old, square-routed process, in the left panel */}
           <path d={DASHES} mask={url('route')} stroke={INK} strokeWidth="0.807" />
-          <g data-pop="stack-l" data-origin="180.9 120.94">
-            <path d="M164.23 120.93H159.93" stroke={INK} strokeWidth="0.807" />
-            <g transform={LEFT_STACK}>{stackNode}</g>
-          </g>
-          <g data-pop="team-l" data-origin="52.89 122.01">
-            <g transform={LEFT_TEAM}>{teamNode}</g>
-          </g>
+          <path data-pop="stack-l" data-origin="159.93 120.93" d="M164.23 120.93H159.93" stroke={INK} strokeWidth="0.807" />
           {RINGS.map(([x, y]) => (
             <circle key={x} data-pop={`${x}`} data-origin={`${x} ${y}`} cx={x} cy={y} r="2.19" fill="#FEFBFE" stroke={INK} strokeWidth="1.07" />
           ))}
@@ -267,10 +253,14 @@ export default function RethinkWorkMap({ className = '', loop = true, seek }) {
             <circle key={x} data-pop={`${x}`} data-origin={`${x} ${y}`} cx={x} cy={y} r="2.73" fill={ORANGE} />
           ))}
 
-          <text data-caption x="214.5" y="208.6" textAnchor="middle" fontSize="18" fontWeight="600" fill="#0F172A" fontFamily="var(--font-sans)">
+          <text data-caption x="214.5" y="208.6" textAnchor="middle" fontSize="16" fontWeight="600" fill="#0F172A" fontFamily="var(--font-sans)">
             Rethink the work
           </text>
         </g>
+
+        {/* the left panel's two nodes, always visible; drawn last so the route starts from behind them */}
+        <g transform={LEFT_STACK}>{stackNode}</g>
+        <g transform={LEFT_TEAM}>{teamNode}</g>
       </svg>
     </div>
   )

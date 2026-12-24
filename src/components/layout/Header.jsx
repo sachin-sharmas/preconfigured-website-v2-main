@@ -12,7 +12,7 @@ const HIDE_AFTER = 120 // px from the top of the page within which the header al
 const MIN_DELTA = 6 // px of scrolling in one direction before it reacts (ignores jitter)
 
 /**
- * Header — a floating white pill (fully rounded, no shadow or border) fixed over the top of every page, with the banner or
+ * Header — a floating white pill (fully rounded, no border, a soft bottom shadow: Figma 3684:967) fixed over the top of every page, with the banner or
  * page showing around it. It slides away on scroll down and comes back on scroll up (or when a link in it gets keyboard focus),
  * and always shows at the top of the page.
  * Size: 96px tall, 32px from the top and 64px from the sides from 1440px (40px from the sides below that), at most
@@ -59,7 +59,7 @@ export default function Header() {
     <header
       className={`pointer-events-none fixed inset-x-0 top-0 z-40 w-full transition-[translate] duration-300 ease-out has-[:focus-visible]:translate-y-0 motion-reduce:transition-none ${hidden ? '-translate-y-[calc(100%+32px)]' : 'translate-y-0'}`}
     >
-      <div className="pointer-events-auto mx-auto mt-[12px] flex h-[60px] w-[calc(100%-24px)] max-w-[1312px] items-center justify-between rounded-full bg-white pr-[10px] pl-[18px] md:mt-[24px] md:h-[80px] md:w-[calc(100%-80px)] md:px-[32px] xl:mt-[32px] xl:h-[96px] xl:px-[36px] min-[1440px]:w-[calc(100%-128px)]">
+      <div className="pointer-events-auto mx-auto mt-[12px] flex h-[60px] w-[calc(100%-24px)] max-w-[1312px] items-center justify-between rounded-full bg-white shadow-[0_4px_6.2px_rgba(0,0,0,0.05)] pr-[10px] pl-[18px] md:mt-[24px] md:h-[80px] md:w-[calc(100%-80px)] md:px-[32px] xl:mt-[32px] xl:h-[96px] xl:px-[36px] min-[1440px]:w-[calc(100%-128px)]">
         <span className="block xl:hidden"><Logo width={160} tone="dark" /></span>
         <span className="hidden xl:block"><Logo width={200} tone="dark" /></span>
 

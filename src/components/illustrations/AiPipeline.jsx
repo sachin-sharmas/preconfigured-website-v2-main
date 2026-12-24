@@ -2,6 +2,7 @@
 
 import { useId, useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
+import { REPEAT_DELAY, fadeAt, playInView, rowDelay } from './loopInRow.js'
 
 /**
  * AiPipeline — the first "Built by experts…" card on the About page (Figma 3009:2335, 426×244), animated with
@@ -18,7 +19,7 @@ import gsap from 'gsap'
  *  2.80  cycles 1.3s apart: a build travels connector one, the chip blinks, then connector two to Deploy
  *  5.60  everything fades out; the loop restarts at 5.9
  *
- * Props: className, loop (default true), seek (dev only: pause the timeline at this second), onComplete
+ * Props: className, loop (default true), period / delay (loop length and start offset, see loopInRow.js), seek (dev only: pause the timeline at this second), onComplete
  */
 const BLUE = '#690375'
 const CORAL = '#E84C20'
@@ -31,7 +32,6 @@ const BRAND_STOPS = (
 )
 const Y = 109.33
 const ARROWS = [`M123.17 ${Y} H176.34`, `M249.67 ${Y} H302.83`]
-const FADE_OUT = 5.6
 // boxes: outline rect (the Figma stroke is 1px inside the box) and an optional title-bar rule
 const BOXES = [
   { id: 'build', x: 42.51, y: 80, w: 80.66, h: 58.66, bar: true },
@@ -46,7 +46,7 @@ const LABELS = [
 // dashed connectors that "draw": a solid copy inside a mask does the drawing (GSAP animates the mask path's
 // dash offset) and reveals the dashed path underneath, so the dashes survive the animation
 
-export default function AiPipeline({ className = '', loop = true, seek, onComplete }) {
+export default function AiPipeline({ className = '', loop = true, seek, period = 6.3, delay = 0, onComplete }) {
   const rootRef = useRef(null)
   const uid = useId().replace(/:/g, '')
   const onCompleteRef = useRef(onComplete)
@@ -86,8 +86,10 @@ export default function AiPipeline({ className = '', loop = true, seek, onComple
       reset()
 
       const tl = gsap.timeline({
+        paused: true,
         repeat: loop ? -1 : 0,
-        repeatDelay: 0.3,
+        delay: seek == null ? rowDelay(delay) : 0,
+        repeatDelay: REPEAT_DELAY,
         onRepeat: reset,
         onComplete: () => onCompleteRef.current?.(),
         defaults: { lazy: false },
@@ -119,23 +121,19 @@ export default function AiPipeline({ className = '', loop = true, seek, onComple
       })
 
       // 5. fade out
-      tl.to(scene, { opacity: 0, duration: 0.4, ease: 'power1.in' }, FADE_OUT)
+      tl.to(scene, { opacity: 0, duration: 0.4, ease: 'power1.in' }, fadeAt(period))
 
       if (seek != null) {
         tl.pause(seek, false)
         gsap.ticker.tick()
       }
 
-      const onVisibility = () => {
-        if (document.hidden) tl.pause()
-        else if (seek == null) tl.play()
-      }
-      document.addEventListener('visibilitychange', onVisibility)
-      return () => document.removeEventListener('visibilitychange', onVisibility)
+      // runs only while the card is on screen, so the first loop starts from the default frame when it appears
+      if (seek == null) return playInView(tl, root)
     }, root)
 
     return () => ctx.revert()
-  }, [loop, seek])
+  }, [loop, seek, period, delay])
 
   const dot = (cx, cy) => (
     <g data-dot data-origin={`${cx} ${cy}`}>
