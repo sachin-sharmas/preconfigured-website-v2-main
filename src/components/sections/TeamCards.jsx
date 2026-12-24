@@ -7,12 +7,14 @@ import SectionHeading from '@/components/ui/SectionHeading.jsx'
 import CornerDots from '@/components/ui/CornerDots.jsx'
 import Reveal from '@/components/ui/Reveal.jsx'
 
-// plum (#2C0E37) gradient over the open photo, stop for stop from Figma 3543:1663
-const WASH =
-  'bg-[linear-gradient(182deg,rgba(44,14,55,0)_13.4%,rgba(44,14,55,0.25)_45.6%,rgba(44,14,55,0.36)_67.6%,rgba(44,14,55,0.46)_76.2%,rgba(44,14,55,1)_149%)]'
+// plum (#2C0E37) gradient over each open photo, stop for stop from Figma: first card 3543:1685, second card 3674:657
+const WASHES = [
+  'bg-[linear-gradient(182deg,rgba(44,14,55,0)_-20.3%,rgba(44,14,55,0.25)_17.4%,rgba(44,14,55,0.36)_35.3%,rgba(44,14,55,0.46)_49.2%,rgba(44,14,55,1)_106.8%)]',
+  'bg-[linear-gradient(182deg,rgba(44,14,55,0)_-17.2%,rgba(44,14,55,0.25)_8.2%,rgba(44,14,55,0.36)_31.6%,rgba(44,14,55,0.46)_43.3%,rgba(44,14,55,1)_119.3%)]',
+]
 
 /**
- * TeamCards — heading, intro and tags, then two cards side by side, 10px apart on request (they touch in Figma) (AI Transformation
+ * TeamCards — heading, intro and tags, then two cards side by side, 10px apart (AI Transformation
  * "A dedicated deployment team", Figma 3543:1663).
  * From lg one card is open (737 of 1311: photo with the plum gradient, title and bullets) and the other closed (574: photo at 15% under a
  * 74% plum cover, title only). Hovering, focusing or tapping a card opens it and closes the other; when the mouse leaves, the first one opens again.
@@ -67,7 +69,7 @@ export default function TeamCards({ title, intro, pills = [], cards = [] }) {
                   <div className={`absolute inset-0 transition-opacity duration-[450ms] motion-reduce:transition-none ${on ? '' : 'lg:opacity-15'}`}>
                     <Image src={card.image} alt={card.alt} fill sizes="(min-width: 1024px) 740px, 100vw" className={`object-cover ${card.position ?? ''}`} />
                   </div>
-                  <div className={`absolute inset-0 transition-opacity duration-[450ms] motion-reduce:transition-none ${WASH} ${on ? '' : 'lg:opacity-0'}`} />
+                  <div className={`absolute inset-0 transition-opacity duration-[450ms] motion-reduce:transition-none ${WASHES[i % WASHES.length]} ${on ? '' : 'lg:opacity-0'}`} />
                   <div className={`absolute inset-0 bg-plum/74 opacity-0 transition-opacity duration-[450ms] motion-reduce:transition-none ${on ? '' : 'lg:opacity-100'}`} />
 
                   <h3 className="relative font-sans text-[24px] leading-[32px] font-medium text-white md:text-[30px] md:leading-[42px]">
