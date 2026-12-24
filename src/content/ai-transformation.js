@@ -2,7 +2,7 @@ import heroImage from '@/assets/figma-ai-transformation/hero-ai-transformation-v
 import heroEdge from '@/assets/figma-ai-transformation/hero-ai-transformation-v5-edge.png'
 import heroMobileImage from '@/assets/mobile-banners/ai-transformation-mobile-v3.png'
 import strategistImage from '@/assets/figma-ai-transformation/team-strategists-v5.jpg'
-import engineerImage from '@/assets/figma-ai-transformation/team-engineers-v5.jpg'
+import engineerImage from '@/assets/figma-ai-transformation/team-engineers-v6.jpg'
 
 // AI Transformation page copy and assets (Figma frame 2909:1278). The playbook card illustrations are
 // passed in from the page (they are React components).
@@ -87,7 +87,7 @@ export const TEAM = {
       id: 'engineers',
       title: 'Forward deployed engineers',
       image: engineerImage,
-      position: 'object-[45%_0%]',
+      position: 'object-center max-md:object-[64%_50%]',
       alt: 'Three engineers around a laptop beside equipment they are working on',
       items: [
         'AI engineers who build for messy, real-world environments.',
